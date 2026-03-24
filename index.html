@@ -1,0 +1,1331 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Palace Guard — Endpoint Security by The Palace, Inc.</title>
+<meta name="description" content="Palace Guard is a free, offline-first USB threat detection and antivirus system for Windows. Catch USB attacks, hidden files, and malware — automatically.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=Azeret+Mono:wght@300;400;500&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --ink:        #080810;
+  --ink2:       #0d0d18;
+  --ink3:       #12121f;
+  --line:       #1c1c2e;
+  --line2:      #252538;
+  --blue:       #4a6cf7;
+  --blue-dim:   rgba(74,108,247,0.12);
+  --blue-glow:  rgba(74,108,247,0.35);
+  --cyan:       #00d4ff;
+  --cyan-dim:   rgba(0,212,255,0.1);
+  --green:      #00e676;
+  --green-dim:  rgba(0,230,118,0.1);
+  --red:        #ff4757;
+  --yellow:     #ffd60a;
+  --text:       #e8e8f4;
+  --text-mid:   #9090b8;
+  --text-dim:   #4a4a6a;
+  --mono:       'Azeret Mono', monospace;
+  --head:       'Syne', sans-serif;
+  --body:       'DM Sans', sans-serif;
+}
+
+*, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+html { scroll-behavior: smooth; }
+
+body {
+  background: var(--ink);
+  color: var(--text);
+  font-family: var(--body);
+  overflow-x: hidden;
+  cursor: none;
+}
+
+/* ── Custom Cursor ── */
+.cursor {
+  width: 8px; height: 8px;
+  background: var(--blue);
+  border-radius: 50%;
+  position: fixed;
+  pointer-events: none;
+  z-index: 9999;
+  transition: transform 0.15s, background 0.2s;
+  transform: translate(-50%, -50%);
+}
+.cursor-ring {
+  width: 32px; height: 32px;
+  border: 1px solid rgba(74,108,247,0.4);
+  border-radius: 50%;
+  position: fixed;
+  pointer-events: none;
+  z-index: 9998;
+  transition: transform 0.08s, width 0.2s, height 0.2s, opacity 0.2s;
+  transform: translate(-50%, -50%);
+}
+
+/* ── Grid Background ── */
+body::before {
+  content: '';
+  position: fixed; inset: 0;
+  background-image:
+    linear-gradient(rgba(74,108,247,0.03) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(74,108,247,0.03) 1px, transparent 1px);
+  background-size: 48px 48px;
+  pointer-events: none;
+  z-index: 0;
+}
+
+/* ── Nav ── */
+nav {
+  position: fixed; top: 0; left: 0; right: 0;
+  z-index: 100;
+  padding: 0 40px;
+  height: 64px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: rgba(8,8,16,0.85);
+  backdrop-filter: blur(20px);
+  border-bottom: 1px solid var(--line);
+}
+.nav-brand {
+  font-family: var(--head);
+  font-size: 16px;
+  font-weight: 800;
+  letter-spacing: 0.5px;
+  color: var(--text);
+  text-decoration: none;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.nav-brand .shield-mark {
+  width: 28px; height: 28px;
+  background: var(--blue);
+  clip-path: polygon(50% 0%, 100% 20%, 100% 60%, 50% 100%, 0% 60%, 0% 20%);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 12px;
+}
+.nav-links {
+  display: flex;
+  align-items: center;
+  gap: 32px;
+  list-style: none;
+}
+.nav-links a {
+  font-family: var(--mono);
+  font-size: 11px;
+  letter-spacing: 1px;
+  color: var(--text-mid);
+  text-decoration: none;
+  text-transform: uppercase;
+  transition: color 0.2s;
+}
+.nav-links a:hover { color: var(--text); }
+.nav-dl {
+  font-family: var(--mono);
+  font-size: 11px;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  padding: 8px 20px;
+  background: var(--blue);
+  color: #fff;
+  text-decoration: none;
+  border-radius: 4px;
+  transition: background 0.2s, transform 0.2s;
+}
+.nav-dl:hover { background: #3a5ce0; transform: translateY(-1px); }
+
+/* ── Sections ── */
+section { position: relative; z-index: 1; }
+
+/* ── Hero ── */
+.hero {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  padding: 120px 40px 80px;
+  max-width: 1200px;
+  margin: 0 auto;
+  gap: 60px;
+}
+.hero-left { flex: 1; }
+.hero-right { flex: 1; display: flex; justify-content: center; }
+
+.hero-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--mono);
+  font-size: 10px;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: var(--cyan);
+  border: 1px solid rgba(0,212,255,0.2);
+  padding: 6px 14px;
+  border-radius: 2px;
+  margin-bottom: 28px;
+  background: var(--cyan-dim);
+}
+.hero-tag::before {
+  content: '';
+  width: 6px; height: 6px;
+  background: var(--cyan);
+  border-radius: 50%;
+  animation: blink 1.4s infinite;
+}
+@keyframes blink { 0%,100%{opacity:1} 50%{opacity:0.2} }
+
+.hero h1 {
+  font-family: var(--head);
+  font-size: clamp(42px, 6vw, 76px);
+  font-weight: 800;
+  line-height: 1.0;
+  letter-spacing: -1px;
+  margin-bottom: 24px;
+}
+.hero h1 span { color: var(--blue); }
+.hero h1 em {
+  font-style: normal;
+  -webkit-text-stroke: 1px rgba(74,108,247,0.5);
+  color: transparent;
+}
+
+.hero-desc {
+  font-size: 17px;
+  line-height: 1.7;
+  color: var(--text-mid);
+  max-width: 480px;
+  margin-bottom: 40px;
+}
+
+.hero-actions {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.btn-primary {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  background: var(--blue);
+  color: #fff;
+  text-decoration: none;
+  padding: 14px 28px;
+  font-family: var(--mono);
+  font-size: 12px;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  border-radius: 4px;
+  transition: all 0.2s;
+  border: 1px solid var(--blue);
+}
+.btn-primary:hover {
+  background: transparent;
+  color: var(--blue);
+  transform: translateY(-2px);
+  box-shadow: 0 8px 24px var(--blue-glow);
+}
+.btn-secondary {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  background: transparent;
+  color: var(--text-mid);
+  text-decoration: none;
+  padding: 14px 28px;
+  font-family: var(--mono);
+  font-size: 12px;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  border-radius: 4px;
+  border: 1px solid var(--line2);
+  transition: all 0.2s;
+}
+.btn-secondary:hover { border-color: var(--text-mid); color: var(--text); }
+
+.hero-stats {
+  display: flex;
+  gap: 32px;
+  margin-top: 48px;
+  padding-top: 48px;
+  border-top: 1px solid var(--line);
+}
+.hero-stat-val {
+  font-family: var(--head);
+  font-size: 28px;
+  font-weight: 800;
+  color: var(--text);
+}
+.hero-stat-label {
+  font-family: var(--mono);
+  font-size: 10px;
+  color: var(--text-dim);
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  margin-top: 2px;
+}
+
+/* ── Shield Visual ── */
+.shield-visual {
+  width: 380px;
+  height: 380px;
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.shield-visual::before {
+  content: '';
+  position: absolute;
+  width: 300px; height: 300px;
+  background: radial-gradient(circle, rgba(74,108,247,0.15) 0%, transparent 70%);
+  border-radius: 50%;
+  animation: pulse 3s ease-in-out infinite;
+}
+@keyframes pulse { 0%,100%{transform:scale(1);opacity:1} 50%{transform:scale(1.1);opacity:0.6} }
+
+.shield-svg {
+  width: 200px;
+  filter: drop-shadow(0 0 30px rgba(74,108,247,0.5));
+  animation: float 4s ease-in-out infinite;
+  z-index: 1;
+}
+@keyframes float { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-12px)} }
+
+.orbit {
+  position: absolute;
+  border: 1px dashed rgba(74,108,247,0.15);
+  border-radius: 50%;
+  animation: spin linear infinite;
+}
+.orbit-1 { width: 280px; height: 280px; animation-duration: 20s; }
+.orbit-2 { width: 340px; height: 340px; animation-duration: 30s; animation-direction: reverse; }
+@keyframes spin { to { transform: rotate(360deg); } }
+
+.orbit-dot {
+  position: absolute;
+  width: 6px; height: 6px;
+  background: var(--blue);
+  border-radius: 50%;
+  top: -3px; left: 50%;
+  transform: translateX(-50%);
+  box-shadow: 0 0 8px var(--blue);
+}
+
+/* ── Scanning animation ── */
+.scan-lines {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border-radius: 50%;
+  opacity: 0.3;
+}
+.scan-line {
+  position: absolute;
+  left: 0; right: 0;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--cyan), transparent);
+  animation: scanMove 2.5s linear infinite;
+}
+.scan-line:nth-child(2) { animation-delay: 1.25s; }
+@keyframes scanMove {
+  0% { top: 0%; opacity: 0; }
+  10% { opacity: 1; }
+  90% { opacity: 1; }
+  100% { top: 100%; opacity: 0; }
+}
+
+/* ── How It Works ── */
+.how {
+  padding: 100px 40px;
+  max-width: 1200px;
+  margin: 0 auto;
+}
+.section-label {
+  font-family: var(--mono);
+  font-size: 10px;
+  letter-spacing: 3px;
+  text-transform: uppercase;
+  color: var(--blue);
+  margin-bottom: 16px;
+}
+.section-title {
+  font-family: var(--head);
+  font-size: clamp(28px, 4vw, 44px);
+  font-weight: 800;
+  line-height: 1.1;
+  margin-bottom: 16px;
+}
+.section-sub {
+  font-size: 16px;
+  color: var(--text-mid);
+  max-width: 520px;
+  line-height: 1.7;
+  margin-bottom: 60px;
+}
+
+.steps {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 2px;
+  background: var(--line);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  overflow: hidden;
+}
+.step {
+  background: var(--ink2);
+  padding: 36px 32px;
+  position: relative;
+  transition: background 0.2s;
+}
+.step:hover { background: var(--ink3); }
+.step-num {
+  font-family: var(--mono);
+  font-size: 11px;
+  color: var(--blue);
+  letter-spacing: 2px;
+  margin-bottom: 20px;
+}
+.step-icon {
+  font-size: 32px;
+  margin-bottom: 16px;
+  display: block;
+}
+.step h3 {
+  font-family: var(--head);
+  font-size: 18px;
+  font-weight: 700;
+  margin-bottom: 10px;
+}
+.step p {
+  font-size: 14px;
+  color: var(--text-mid);
+  line-height: 1.7;
+}
+
+/* ── Features vs Others ── */
+.compare {
+  padding: 100px 40px;
+  background: var(--ink2);
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+}
+.compare-inner {
+  max-width: 1200px;
+  margin: 0 auto;
+}
+.compare-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 24px;
+  margin-top: 60px;
+}
+
+.compare-card {
+  background: var(--ink);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 36px;
+}
+.compare-card.ours {
+  border-color: var(--blue);
+  background: linear-gradient(135deg, var(--ink) 0%, rgba(74,108,247,0.05) 100%);
+}
+.compare-card-title {
+  font-family: var(--head);
+  font-size: 20px;
+  font-weight: 800;
+  margin-bottom: 8px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.compare-card-sub {
+  font-size: 13px;
+  color: var(--text-dim);
+  margin-bottom: 28px;
+  font-family: var(--mono);
+}
+.compare-list { list-style: none; display: flex; flex-direction: column; gap: 12px; }
+.compare-list li {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  font-size: 14px;
+  color: var(--text-mid);
+  line-height: 1.5;
+}
+.compare-list li .icon { font-size: 16px; flex-shrink: 0; margin-top: 1px; }
+.compare-list.good li { color: var(--text); }
+
+/* ── Feature Cards ── */
+.features {
+  padding: 100px 40px;
+  max-width: 1200px;
+  margin: 0 auto;
+}
+.features-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+  margin-top: 60px;
+}
+.feature-card {
+  background: var(--ink2);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 28px;
+  transition: border-color 0.2s, transform 0.2s;
+}
+.feature-card:hover {
+  border-color: var(--line2);
+  transform: translateY(-3px);
+}
+.feature-icon {
+  font-size: 28px;
+  margin-bottom: 16px;
+  display: block;
+}
+.feature-card h3 {
+  font-family: var(--head);
+  font-size: 16px;
+  font-weight: 700;
+  margin-bottom: 8px;
+}
+.feature-card p {
+  font-size: 13px;
+  color: var(--text-mid);
+  line-height: 1.7;
+}
+.feature-tag {
+  display: inline-block;
+  margin-top: 14px;
+  font-family: var(--mono);
+  font-size: 9px;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  padding: 3px 8px;
+  border-radius: 3px;
+  background: var(--blue-dim);
+  color: var(--blue);
+  border: 1px solid rgba(74,108,247,0.2);
+}
+.feature-tag.green { background: var(--green-dim); color: var(--green); border-color: rgba(0,230,118,0.2); }
+.feature-tag.cyan { background: var(--cyan-dim); color: var(--cyan); border-color: rgba(0,212,255,0.2); }
+
+/* ── Threat Report Section ── */
+.report-section {
+  padding: 100px 40px;
+  background: var(--ink2);
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+}
+.report-inner {
+  max-width: 1200px;
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 60px;
+  align-items: center;
+}
+.report-mockup {
+  background: var(--ink);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  overflow: hidden;
+  font-family: var(--mono);
+}
+.report-bar {
+  background: var(--ink3);
+  border-bottom: 1px solid var(--line);
+  padding: 10px 16px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 11px;
+  color: var(--text-dim);
+}
+.dot { width: 10px; height: 10px; border-radius: 50%; }
+.dot.r { background: #ff5f57; }
+.dot.y { background: #febc2e; }
+.dot.g { background: #28c840; }
+.report-body { padding: 20px; }
+.report-line {
+  font-size: 11px;
+  line-height: 2;
+  display: flex;
+  gap: 12px;
+}
+.report-line .ts { color: var(--text-dim); }
+.report-line .lvl-info { color: var(--blue); }
+.report-line .lvl-warn { color: var(--yellow); }
+.report-line .lvl-crit { color: var(--red); }
+.report-line .lvl-ok { color: var(--green); }
+.report-line .msg { color: var(--text-mid); }
+.report-divider {
+  border: none;
+  border-top: 1px solid var(--line);
+  margin: 12px 0;
+}
+.report-summary {
+  margin-top: 12px;
+  padding: 14px;
+  background: rgba(0,230,118,0.05);
+  border: 1px solid rgba(0,230,118,0.15);
+  border-radius: 6px;
+  font-size: 11px;
+  color: var(--green);
+}
+
+/* ── Roadmap ── */
+.roadmap {
+  padding: 100px 40px;
+  max-width: 1200px;
+  margin: 0 auto;
+}
+.roadmap-track {
+  position: relative;
+  margin-top: 60px;
+}
+.roadmap-track::before {
+  content: '';
+  position: absolute;
+  left: 16px;
+  top: 0; bottom: 0;
+  width: 1px;
+  background: linear-gradient(to bottom, var(--blue), var(--line) 60%, transparent);
+}
+.roadmap-item {
+  display: flex;
+  gap: 28px;
+  padding-bottom: 40px;
+  position: relative;
+}
+.roadmap-dot {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  font-size: 12px;
+  font-family: var(--mono);
+  font-weight: 500;
+  position: relative;
+  z-index: 1;
+}
+.roadmap-dot.done {
+  background: var(--blue);
+  color: #fff;
+  box-shadow: 0 0 16px var(--blue-glow);
+}
+.roadmap-dot.next {
+  background: var(--ink3);
+  border: 1px solid var(--blue);
+  color: var(--blue);
+}
+.roadmap-dot.future {
+  background: var(--ink3);
+  border: 1px solid var(--line2);
+  color: var(--text-dim);
+}
+.roadmap-content { padding-top: 4px; }
+.roadmap-version {
+  font-family: var(--mono);
+  font-size: 11px;
+  color: var(--blue);
+  letter-spacing: 2px;
+  margin-bottom: 4px;
+}
+.roadmap-version.future { color: var(--text-dim); }
+.roadmap-title {
+  font-family: var(--head);
+  font-size: 20px;
+  font-weight: 700;
+  margin-bottom: 8px;
+}
+.roadmap-desc {
+  font-size: 13px;
+  color: var(--text-mid);
+  line-height: 1.7;
+  max-width: 520px;
+}
+.roadmap-chips {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  margin-top: 12px;
+}
+.chip {
+  font-family: var(--mono);
+  font-size: 10px;
+  padding: 3px 10px;
+  border-radius: 3px;
+  border: 1px solid var(--line2);
+  color: var(--text-dim);
+}
+.chip.active { border-color: rgba(74,108,247,0.3); color: var(--blue); background: var(--blue-dim); }
+
+/* ── Install ── */
+.install {
+  padding: 100px 40px;
+  background: var(--ink2);
+  border-top: 1px solid var(--line);
+}
+.install-inner {
+  max-width: 800px;
+  margin: 0 auto;
+}
+.install-steps {
+  margin-top: 48px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.install-step {
+  display: flex;
+  gap: 20px;
+  align-items: flex-start;
+  background: var(--ink);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 20px 24px;
+  transition: border-color 0.2s;
+}
+.install-step:hover { border-color: var(--line2); }
+.install-step-num {
+  width: 32px; height: 32px;
+  background: var(--blue);
+  border-radius: 6px;
+  display: flex; align-items: center; justify-content: center;
+  font-family: var(--mono);
+  font-size: 13px;
+  font-weight: 500;
+  color: #fff;
+  flex-shrink: 0;
+}
+.install-step-title {
+  font-family: var(--head);
+  font-size: 15px;
+  font-weight: 700;
+  margin-bottom: 4px;
+}
+.install-step-desc {
+  font-size: 13px;
+  color: var(--text-mid);
+  line-height: 1.6;
+}
+.install-step-desc code {
+  font-family: var(--mono);
+  font-size: 12px;
+  background: var(--ink3);
+  padding: 1px 6px;
+  border-radius: 3px;
+  color: var(--cyan);
+  border: 1px solid var(--line2);
+}
+.install-note {
+  margin-top: 24px;
+  padding: 16px 20px;
+  background: var(--blue-dim);
+  border: 1px solid rgba(74,108,247,0.2);
+  border-radius: 8px;
+  font-size: 13px;
+  color: var(--text-mid);
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+}
+
+/* ── CTA ── */
+.cta {
+  padding: 120px 40px;
+  text-align: center;
+  position: relative;
+  overflow: hidden;
+}
+.cta::before {
+  content: '';
+  position: absolute;
+  top: 50%; left: 50%;
+  transform: translate(-50%, -50%);
+  width: 600px; height: 600px;
+  background: radial-gradient(circle, rgba(74,108,247,0.08) 0%, transparent 70%);
+  border-radius: 50%;
+}
+.cta h2 {
+  font-family: var(--head);
+  font-size: clamp(32px, 5vw, 60px);
+  font-weight: 800;
+  margin-bottom: 20px;
+  position: relative;
+}
+.cta p {
+  font-size: 16px;
+  color: var(--text-mid);
+  margin-bottom: 40px;
+  position: relative;
+}
+.cta-actions {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  position: relative;
+}
+
+/* ── Footer ── */
+footer {
+  border-top: 1px solid var(--line);
+  padding: 40px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 16px;
+}
+.footer-brand {
+  font-family: var(--head);
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--text-mid);
+}
+.footer-links {
+  display: flex;
+  gap: 24px;
+  list-style: none;
+}
+.footer-links a {
+  font-family: var(--mono);
+  font-size: 11px;
+  color: var(--text-dim);
+  text-decoration: none;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  transition: color 0.2s;
+}
+.footer-links a:hover { color: var(--text-mid); }
+.footer-copy {
+  font-family: var(--mono);
+  font-size: 10px;
+  color: var(--text-dim);
+  letter-spacing: 1px;
+}
+
+/* ── Animations ── */
+.fade-up {
+  opacity: 0;
+  transform: translateY(24px);
+  transition: opacity 0.6s ease, transform 0.6s ease;
+}
+.fade-up.visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* ── Responsive ── */
+@media (max-width: 768px) {
+  nav { padding: 0 20px; }
+  .nav-links { display: none; }
+  .hero { flex-direction: column; padding: 100px 20px 60px; }
+  .hero-right { display: none; }
+  .compare-grid { grid-template-columns: 1fr; }
+  .features-grid { grid-template-columns: 1fr; }
+  .report-inner { grid-template-columns: 1fr; }
+  .steps { grid-template-columns: 1fr; }
+  footer { flex-direction: column; text-align: center; }
+  body { cursor: auto; }
+  .cursor, .cursor-ring { display: none; }
+}
+</style>
+</head>
+<body>
+
+<div class="cursor" id="cursor"></div>
+<div class="cursor-ring" id="cursorRing"></div>
+
+<!-- Nav -->
+<nav>
+  <a href="#" class="nav-brand">
+    <div class="shield-mark"></div>
+    PALACE GUARD
+  </a>
+  <ul class="nav-links">
+    <li><a href="#how">How It Works</a></li>
+    <li><a href="#features">Features</a></li>
+    <li><a href="#roadmap">Roadmap</a></li>
+    <li><a href="#install">Install</a></li>
+  </ul>
+  <a href="https://github.com/King-Kuan/Kuan-Guard/releases/latest" class="nav-dl">
+    ↓ Download Free
+  </a>
+</nav>
+
+<!-- Hero -->
+<section style="background: radial-gradient(ellipse at 70% 50%, rgba(74,108,247,0.06) 0%, transparent 60%)">
+  <div class="hero">
+    <div class="hero-left">
+      <div class="hero-tag">Now Available — v0.1 USB Shield</div>
+      <h1>Your PC's<br><span>Last Line</span><br>of <em>Defense</em></h1>
+      <p class="hero-desc">
+        Palace Guard watches every USB port in real-time. The moment a drive is inserted,
+        it scans every file — hidden or visible — and alerts you before anything runs.
+        Free. Offline. Always on.
+      </p>
+      <div class="hero-actions">
+        <a href="https://github.com/King-Kuan/Kuan-Guard/releases/latest" class="btn-primary">
+          ↓ Download for Windows
+        </a>
+        <a href="https://github.com/King-Kuan/Kuan-Guard" class="btn-secondary">
+          ⎇ View on GitHub
+        </a>
+      </div>
+      <div class="hero-stats">
+        <div>
+          <div class="hero-stat-val">100%</div>
+          <div class="hero-stat-label">Offline</div>
+        </div>
+        <div>
+          <div class="hero-stat-val">0ms</div>
+          <div class="hero-stat-label">Setup Time</div>
+        </div>
+        <div>
+          <div class="hero-stat-val">Free</div>
+          <div class="hero-stat-label">Forever</div>
+        </div>
+      </div>
+    </div>
+    <div class="hero-right">
+      <div class="shield-visual">
+        <div class="orbit orbit-1"><div class="orbit-dot"></div></div>
+        <div class="orbit orbit-2"><div class="orbit-dot"></div></div>
+        <div class="scan-lines">
+          <div class="scan-line"></div>
+          <div class="scan-line"></div>
+        </div>
+        <svg class="shield-svg" viewBox="0 0 100 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M50 4L8 20V56C8 80 26 101 50 116C74 101 92 80 92 56V20L50 4Z"
+            fill="rgba(74,108,247,0.15)" stroke="#4a6cf7" stroke-width="1.5"/>
+          <path d="M50 18L20 30V56C20 73 32 88 50 100C68 88 80 73 80 56V30L50 18Z"
+            fill="rgba(74,108,247,0.1)" stroke="rgba(74,108,247,0.4)" stroke-width="1"/>
+          <path d="M36 58L46 68L66 46" stroke="#4a6cf7" stroke-width="3"
+            stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- How It Works -->
+<section id="how" class="how">
+  <div class="fade-up">
+    <div class="section-label">// How It Works</div>
+    <h2 class="section-title">Plug in. Scan. Protected.</h2>
+    <p class="section-sub">
+      No configuration. No manual scans. Palace Guard works the moment a USB drive touches your machine.
+    </p>
+  </div>
+  <div class="steps fade-up">
+    <div class="step">
+      <div class="step-num">01 —</div>
+      <span class="step-icon">🔌</span>
+      <h3>USB Detected</h3>
+      <p>The moment you insert any USB drive, Palace Guard detects it within 2 seconds — automatically, silently, always.</p>
+    </div>
+    <div class="step">
+      <div class="step-num">02 —</div>
+      <span class="step-icon">🔍</span>
+      <h3>Deep Scan</h3>
+      <p>Every file is scanned — including hidden files with system attributes. Hashes are checked against a local threat database.</p>
+    </div>
+    <div class="step">
+      <div class="step-num">03 —</div>
+      <span class="step-icon">⚠️</span>
+      <h3>Instant Alert</h3>
+      <p>If anything suspicious is found, you get a desktop notification immediately — with the threat level, filename, and location.</p>
+    </div>
+    <div class="step">
+      <div class="step-num">04 —</div>
+      <span class="step-icon">📋</span>
+      <h3>Scan Report</h3>
+      <p>When you remove the drive, a full report is generated — files scanned, threats found, hashes logged — stored locally forever.</p>
+    </div>
+  </div>
+</section>
+
+<!-- Compare -->
+<section id="compare" class="compare">
+  <div class="compare-inner">
+    <div class="fade-up">
+      <div class="section-label">// Why Palace Guard</div>
+      <h2 class="section-title">Built Different.</h2>
+      <p class="section-sub">
+        Most antivirus software is bloated, always-online, and treats your PC like a server farm.
+        Palace Guard was built to be the opposite.
+      </p>
+    </div>
+    <div class="compare-grid fade-up">
+      <div class="compare-card">
+        <div class="compare-card-title">🏢 Traditional Antivirus</div>
+        <div class="compare-card-sub">Norton, McAfee, Avast, etc.</div>
+        <ul class="compare-list">
+          <li><span class="icon">❌</span>Requires internet connection to function</li>
+          <li><span class="icon">❌</span>Sends your data to cloud servers</li>
+          <li><span class="icon">❌</span>Uses 200–600MB RAM constantly</li>
+          <li><span class="icon">❌</span>Subscription fee after trial</li>
+          <li><span class="icon">❌</span>Slows down your PC significantly</li>
+          <li><span class="icon">❌</span>USB scans are manual or delayed</li>
+          <li><span class="icon">❌</span>Bloatware bundled in installer</li>
+        </ul>
+      </div>
+      <div class="compare-card ours">
+        <div class="compare-card-title"><span style="color:var(--blue)">🛡️</span> Palace Guard</div>
+        <div class="compare-card-sub">Built by The Palace, Inc.</div>
+        <ul class="compare-list good">
+          <li><span class="icon">✅</span>100% offline — works with no internet</li>
+          <li><span class="icon">✅</span>Zero data leaves your machine</li>
+          <li><span class="icon">✅</span>Lightweight — under 40MB RAM</li>
+          <li><span class="icon">✅</span>Free forever, no subscriptions</li>
+          <li><span class="icon">✅</span>Designed to be invisible until needed</li>
+          <li><span class="icon">✅</span>Instant auto-scan on USB insert</li>
+          <li><span class="icon">✅</span>Clean installer, nothing extra</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Features -->
+<section id="features" class="features">
+  <div class="fade-up">
+    <div class="section-label">// Features — v0.1</div>
+    <h2 class="section-title">What's Inside.</h2>
+    <p class="section-sub">Every feature in v0.1 was chosen because it stops real attacks, not because it looks good in a marketing brochure.</p>
+  </div>
+  <div class="features-grid fade-up">
+    <div class="feature-card">
+      <span class="feature-icon">👁️</span>
+      <h3>Hidden File Detection</h3>
+      <p>Finds files hidden with Windows system attributes (+H +S) that File Explorer won't show you — the classic malware hiding spot.</p>
+      <span class="feature-tag green">Active</span>
+    </div>
+    <div class="feature-card">
+      <span class="feature-icon">🚫</span>
+      <h3>Autorun Blocker</h3>
+      <p>Instantly flags autorun.inf files — the original USB attack vector that has compromised millions of machines worldwide.</p>
+      <span class="feature-tag green">Active</span>
+    </div>
+    <div class="feature-card">
+      <span class="feature-icon">🔐</span>
+      <h3>Hash Verification</h3>
+      <p>Every file is SHA-256 hashed and checked against a local malware database. No internet required — the database lives on your PC.</p>
+      <span class="feature-tag green">Active</span>
+    </div>
+    <div class="feature-card">
+      <span class="feature-icon">📊</span>
+      <h3>Scan Reports</h3>
+      <p>Every USB event is logged to a local database with timestamps, device IDs, file hashes, and threat classifications. Yours forever.</p>
+      <span class="feature-tag green">Active</span>
+    </div>
+    <div class="feature-card">
+      <span class="feature-icon">🔔</span>
+      <h3>Instant Notifications</h3>
+      <p>Threat level alerts delivered to your desktop the moment a scan completes. Safe, suspicious, or critical — you always know.</p>
+      <span class="feature-tag green">Active</span>
+    </div>
+    <div class="feature-card">
+      <span class="feature-icon">🌑</span>
+      <h3>System Tray Mode</h3>
+      <p>Runs silently in your system tray. No performance hit. No popups unless there's a reason. Protection without the noise.</p>
+      <span class="feature-tag cyan">Silent</span>
+    </div>
+  </div>
+</section>
+
+<!-- Threat Report Visual -->
+<section class="report-section">
+  <div class="report-inner">
+    <div class="fade-up">
+      <div class="section-label">// Scan Reports</div>
+      <h2 class="section-title">Every scan.<br>Fully logged.</h2>
+      <p style="font-size:16px;color:var(--text-mid);line-height:1.7;margin-bottom:24px">
+        When you remove a USB drive, Palace Guard generates a complete report of what it found —
+        every file checked, every threat flagged, every hash recorded.
+        Stored locally. Private. Permanent.
+      </p>
+      <p style="font-size:13px;color:var(--text-dim);font-family:var(--mono)">
+        Reports are stored in:<br>
+        <code style="color:var(--cyan)">C:\Users\[you]\AppData\Roaming\PalaceGuard\</code>
+      </p>
+    </div>
+    <div class="report-mockup fade-up">
+      <div class="report-bar">
+        <div class="dot r"></div>
+        <div class="dot y"></div>
+        <div class="dot g"></div>
+        <span style="margin-left:8px">palace_guard — USB Scan Report</span>
+      </div>
+      <div class="report-body">
+        <div class="report-line">
+          <span class="ts">10:11:23</span>
+          <span class="lvl-info">[INFO]</span>
+          <span class="msg">USB inserted: Kingston DataTraveler (E:\)</span>
+        </div>
+        <div class="report-line">
+          <span class="ts">10:11:24</span>
+          <span class="lvl-info">[INFO]</span>
+          <span class="msg">Scanning 847 files...</span>
+        </div>
+        <div class="report-line">
+          <span class="ts">10:11:25</span>
+          <span class="lvl-warn">[WARN]</span>
+          <span class="msg">Hidden file: E:\.system\svchost.exe</span>
+        </div>
+        <div class="report-line">
+          <span class="ts">10:11:25</span>
+          <span class="lvl-crit">[CRIT]</span>
+          <span class="msg">AUTORUN DETECTED: E:\autorun.inf</span>
+        </div>
+        <div class="report-line">
+          <span class="ts">10:11:26</span>
+          <span class="lvl-warn">[WARN]</span>
+          <span class="msg">Suspicious: E:\setup.exe [medium]</span>
+        </div>
+        <hr class="report-divider">
+        <div class="report-line">
+          <span class="ts">10:11:26</span>
+          <span class="lvl-info">[INFO]</span>
+          <span class="msg">Scan complete. 847 files · 3 threats</span>
+        </div>
+        <div class="report-summary">
+          ✓ Report saved · Threats flagged · User notified
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Roadmap -->
+<section id="roadmap" class="roadmap">
+  <div class="fade-up">
+    <div class="section-label">// Roadmap</div>
+    <h2 class="section-title">Palace Guard grows<br>with every version.</h2>
+    <p class="section-sub">We're building this in public, one version at a time. Each release ships as a real installable product — nothing half-built.</p>
+  </div>
+  <div class="roadmap-track fade-up">
+
+    <div class="roadmap-item">
+      <div class="roadmap-dot done">✓</div>
+      <div class="roadmap-content">
+        <div class="roadmap-version">v0.1 — RELEASED</div>
+        <div class="roadmap-title">USB Shield</div>
+        <div class="roadmap-desc">Real-time USB monitoring, hidden file detection, autorun blocking, hash verification, scan reports, system tray, local SQLite database.</div>
+        <div class="roadmap-chips">
+          <span class="chip active">USB Monitor</span>
+          <span class="chip active">Hidden Files</span>
+          <span class="chip active">Autorun Block</span>
+          <span class="chip active">Hash DB</span>
+          <span class="chip active">Reports</span>
+          <span class="chip active">Tray App</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="roadmap-item">
+      <div class="roadmap-dot next">02</div>
+      <div class="roadmap-content">
+        <div class="roadmap-version">v0.2 — COMING SOON</div>
+        <div class="roadmap-title">File Guard</div>
+        <div class="roadmap-desc">Full signature-based AV scanner with expanded malware hash database, quarantine vault to isolate threats without deleting, and deep file type inspection using magic bytes — not just extensions.</div>
+        <div class="roadmap-chips">
+          <span class="chip">Signature AV</span>
+          <span class="chip">Quarantine Vault</span>
+          <span class="chip">Magic Bytes</span>
+          <span class="chip">Expanded Hash DB</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="roadmap-item">
+      <div class="roadmap-dot future">03</div>
+      <div class="roadmap-content">
+        <div class="roadmap-version future">v0.3 — PLANNED</div>
+        <div class="roadmap-title">Watch Tower</div>
+        <div class="roadmap-desc">Real-time file system monitoring for the entire PC — not just USB drives. Detects unauthorized file creation, modification, and deletion anywhere on the system.</div>
+        <div class="roadmap-chips">
+          <span class="chip">Filesystem Watch</span>
+          <span class="chip">Real-time Engine</span>
+          <span class="chip">Custom Rules</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="roadmap-item">
+      <div class="roadmap-dot future">04</div>
+      <div class="roadmap-content">
+        <div class="roadmap-version future">v0.4 — PLANNED</div>
+        <div class="roadmap-title">System Eye</div>
+        <div class="roadmap-desc">Process monitor, registry watcher, and startup auditor. Detects suspicious processes, unauthorized registry changes, and anything trying to persist across reboots.</div>
+        <div class="roadmap-chips">
+          <span class="chip">Process Monitor</span>
+          <span class="chip">Registry Watch</span>
+          <span class="chip">Startup Audit</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="roadmap-item">
+      <div class="roadmap-dot future">10</div>
+      <div class="roadmap-content">
+        <div class="roadmap-version future">v1.0 — THE VISION</div>
+        <div class="roadmap-title">Full Shield</div>
+        <div class="roadmap-desc">Complete endpoint security — USB, filesystem, processes, registry, network monitoring, offline ML threat detection, admin dashboard for organizations, and enterprise licensing for security agencies.</div>
+        <div class="roadmap-chips">
+          <span class="chip">Full AV</span>
+          <span class="chip">Network Monitor</span>
+          <span class="chip">Offline ML</span>
+          <span class="chip">Admin Dashboard</span>
+          <span class="chip">Enterprise</span>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- Install Steps -->
+<section id="install" class="install">
+  <div class="install-inner">
+    <div class="fade-up">
+      <div class="section-label">// Installation</div>
+      <h2 class="section-title">Up in 60 seconds.</h2>
+      <p class="section-sub" style="margin-bottom:0">No technical knowledge needed. Just download, install, and Palace Guard handles everything else.</p>
+    </div>
+    <div class="install-steps fade-up">
+      <div class="install-step">
+        <div class="install-step-num">1</div>
+        <div>
+          <div class="install-step-title">Download Python (one-time)</div>
+          <div class="install-step-desc">
+            Visit <code>python.org/downloads</code> and download Python 3.x.
+            During install, check <code>☑ Add Python to PATH</code> — this is important.
+          </div>
+        </div>
+      </div>
+      <div class="install-step">
+        <div class="install-step-num">2</div>
+        <div>
+          <div class="install-step-title">Download Palace Guard</div>
+          <div class="install-step-desc">
+            Click the Download button above. You'll get <code>Palace Guard Setup 0.1.0.exe</code> — a standard Windows installer.
+          </div>
+        </div>
+      </div>
+      <div class="install-step">
+        <div class="install-step-num">3</div>
+        <div>
+          <div class="install-step-title">Run the installer</div>
+          <div class="install-step-desc">
+            Double-click the <code>.exe</code> and follow the setup wizard.
+            Palace Guard installs to Program Files and adds itself to startup automatically.
+          </div>
+        </div>
+      </div>
+      <div class="install-step">
+        <div class="install-step-num">4</div>
+        <div>
+          <div class="install-step-title">You're protected</div>
+          <div class="install-step-desc">
+            Palace Guard starts silently in your system tray. Plug in any USB drive — it will scan automatically and notify you of results.
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="install-note fade-up">
+      <span>ℹ️</span>
+      <span>Python is required to run the scanning engine. Future versions will bundle Python inside the installer so this step won't be needed. All data stays on your PC — no accounts, no cloud, no telemetry.</span>
+    </div>
+  </div>
+</section>
+
+<!-- CTA -->
+<section class="cta">
+  <h2 class="fade-up">Start protecting<br>your machine today.</h2>
+  <p class="fade-up">Free. Offline. Open source. No excuses not to.</p>
+  <div class="cta-actions fade-up">
+    <a href="https://github.com/King-Kuan/Kuan-Guard/releases/latest" class="btn-primary">
+      ↓ Download Palace Guard v0.1
+    </a>
+    <a href="https://github.com/King-Kuan/Kuan-Guard" class="btn-secondary">
+      ⎇ Star on GitHub
+    </a>
+  </div>
+</section>
+
+<!-- Footer -->
+<footer>
+  <div class="footer-brand">🛡️ PALACE GUARD — THE PALACE, INC.</div>
+  <ul class="footer-links">
+    <li><a href="https://github.com/King-Kuan/Kuan-Guard">GitHub</a></li>
+    <li><a href="https://github.com/King-Kuan/Kuan-Guard/releases">Releases</a></li>
+    <li><a href="https://github.com/King-Kuan/Kuan-Guard/issues">Report Bug</a></li>
+  </ul>
+  <div class="footer-copy">© 2025 THE PALACE, INC. — ALL RIGHTS RESERVED</div>
+</footer>
+
+<script>
+// ── Custom Cursor ──
+const cursor = document.getElementById('cursor');
+const ring = document.getElementById('cursorRing');
+let mx = 0, my = 0, rx = 0, ry = 0;
+
+document.addEventListener('mousemove', e => {
+  mx = e.clientX; my = e.clientY;
+  cursor.style.left = mx + 'px';
+  cursor.style.top = my + 'px';
+});
+
+function animateRing() {
+  rx += (mx - rx) * 0.12;
+  ry += (my - ry) * 0.12;
+  ring.style.left = rx + 'px';
+  ring.style.top = ry + 'px';
+  requestAnimationFrame(animateRing);
+}
+animateRing();
+
+document.querySelectorAll('a, button').forEach(el => {
+  el.addEventListener('mouseenter', () => {
+    cursor.style.transform = 'translate(-50%,-50%) scale(2)';
+    ring.style.width = '48px';
+    ring.style.height = '48px';
+    ring.style.opacity = '0.6';
+  });
+  el.addEventListener('mouseleave', () => {
+    cursor.style.transform = 'translate(-50%,-50%) scale(1)';
+    ring.style.width = '32px';
+    ring.style.height = '32px';
+    ring.style.opacity = '1';
+  });
+});
+
+// ── Scroll Animations ──
+const observer = new IntersectionObserver(entries => {
+  entries.forEach((entry, i) => {
+    if (entry.isIntersecting) {
+      setTimeout(() => entry.target.classList.add('visible'), i * 100);
+    }
+  });
+}, { threshold: 0.1 });
+
+document.querySelectorAll('.fade-up').forEach(el => observer.observe(el));
+</script>
+</body>
+</html>
